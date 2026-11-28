@@ -1,5 +1,5 @@
 name: RowProbe Supabase leak check
-description: Fails the build if users can reach each other's data or files, promote themselves, call open database functions, or if a secret key is in your website.
+description: "Fail the build when Supabase users can reach each other's data, files or functions, or a secret key leaks."
 author: RowProbe
 branding:
   icon: shield
