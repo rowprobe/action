@@ -1,0 +1,80 @@
+name: RowProbe Supabase leak check
+description: Fails the build if users can reach each other's data or files, promote themselves, call open database functions, or if a secret key is in your website.
+author: RowProbe
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  rowprobe-token:
+    description: RowProbe CI token (Pro). Create one at https://rowprobe.com/account and store it as a secret.
+    required: true
+  supabase-url:
+    description: Supabase project URL (use a staging project if you can).
+    required: true
+  supabase-key:
+    description: Supabase anon / publishable key. Never the service_role or secret key.
+    required: true
+  alice-email:
+    description: Test user A's email.
+    required: true
+  alice-password:
+    description: Test user A's password.
+    required: true
+  bob-email:
+    description: Test user B's email (a different account or company from A).
+    required: true
+  bob-password:
+    description: Test user B's password.
+    required: true
+  tables:
+    description: Comma-separated tables to test. Default discovers them.
+    required: false
+    default: ""
+  shared:
+    description: Comma-separated tables that are meant to be shared or public.
+    required: false
+    default: ""
+  site:
+    description: Your app's website (e.g. https://staging.myapp.com). Its public code is checked for leaked secret keys.
+    required: false
+    default: ""
+  fail-on:
+    description: "When to fail: leak (default), critical, or never."
+    required: false
+    default: leak
+  write-tests:
+    description: Also test editing, deleting and creating rows (test rows only, all undone).
+    required: false
+    default: "true"
+  version:
+    description: rowprobe CLI version.
+    required: false
+    default: "0"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - name: Run RowProbe
+      shell: bash
+      env:
+        ROWPROBE_TOKEN: ${{ inputs.rowprobe-token }}
+        SUPABASE_URL: ${{ inputs.supabase-url }}
+        SUPABASE_ANON_KEY: ${{ inputs.supabase-key }}
+        ROWPROBE_ALICE_EMAIL: ${{ inputs.alice-email }}
+        ROWPROBE_ALICE_PASSWORD: ${{ inputs.alice-password }}
+        ROWPROBE_BOB_EMAIL: ${{ inputs.bob-email }}
+        ROWPROBE_BOB_PASSWORD: ${{ inputs.bob-password }}
+        ROWPROBE_TABLES: ${{ inputs.tables }}
+        ROWPROBE_SHARED: ${{ inputs.shared }}
+        ROWPROBE_SITE: ${{ inputs.site }}
+        ROWPROBE_FAIL_ON: ${{ inputs.fail-on }}
+        WRITE_TESTS: ${{ inputs.write-tests }}
+        CLI_VERSION: ${{ inputs.version }}
+      run: |
+        args="scan"
+        if [ "$WRITE_TESTS" = "false" ]; then args="$args --no-write"; fi
+        npx --yes "rowprobe@${CLI_VERSION}" $args
